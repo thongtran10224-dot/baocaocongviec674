@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Báo Cáo Công Việc 674</title>
+  <link id="theme-css" rel="stylesheet" href="./assets/themes/default.css" />
+  <style>
+    :root {
+      --bg: #0f172a;
+      --fg: #f8fafc;
+      --bar: #1e293b;
+      --accent: #facc15;
+      --card: #1e293b;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--fg); }
+    header {
+      position: sticky; top: 0; z-index: 10;
+      background: var(--bar); padding: 10px 12px;
+      display: flex; gap: 8px; flex-wrap: wrap; align-items: center;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+    select, button {
+      border: 0; border-radius: 8px; padding: 8px 12px;
+      cursor: pointer; font-size: 14px;
+    }
+    select { background: #ffffff; color: #0f172a; font-weight: 600; }
+    .all-btn { background: var(--accent); color: #0f172a; font-weight: 700; }
+    .tabs, .subtabs { display: flex; gap: 6px; overflow: auto; padding: 8px 12px; }
+    .tabs button, .subtabs button { background: rgba(255,255,255,0.1); color: var(--fg); white-space: nowrap; }
+    .active { outline: 2px solid var(--accent); font-weight: 700; background: rgba(250,204,21,0.18) !important; }
+    main { padding: 12px; max-width: 1080px; margin: auto; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+    .card { background: var(--card); border-radius: 12px; padding: 8px; overflow: hidden; }
+    .card img { width: 100%; height: auto; border-radius: 8px; display: block; }
+    .card-title { margin-top: 8px; font-size: 13px; opacity: 0.92; }
+    .notice {
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      color: #fecaca; padding: 12px 14px; border-radius: 10px;
+      font-size: 14px; line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <strong id="site-title">674</strong>
+    <select id="campaign-select" aria-label="Chọn chiến dịch"></select>
+    <button id="view-all-btn" class="all-btn" type="button">Coi all</button>
+  </header>
+  <nav id="tabs" class="tabs" aria-label="Danh mục chính"></nav>
+  <nav id="subtabs" class="subtabs" aria-label="Danh mục phụ"></nav>
+  <main id="stage"><p>Đang tải dữ liệu...</p></main>
+
+  <script>
+    const state = {
+      index: null,
+      campaign: null,
+      activeTab: null,
+      activeSub: null,
+      viewAll: false
+    };
+
+    function getThemeLink() {
+      let link = document.getElementById('theme-css');
+      if (!link) {
+        link = document.createElement('link');
+        link.id = 'theme-css';
+        link.rel = 'stylesheet';
+        link.href = './assets/themes/default.css';
+        document.head.appendChild(link);
+      }
+      return link;
+    }
+
+    const el = {
+      title: document.getElementById('site-title'),
+      select: document.getElementById('campaign-select'),
+      tabs: document.getElementById('tabs'),
+      subtabs: document.getElementById('subtabs'),
+      stage: document.getElementById('stage'),
+      theme: getThemeLink(),
+      allBtn: document.getElementById('view-all-btn')
+    };
+
+    function showError(msg) {
+      el.stage.innerHTML = `<div class="notice">${msg}</div>`;
+    }
+
+    async function fetchJsonSafe(url) {
+      const sep = url.includes('?') ? '&' : '?';
+      const res = await fetch(`${url}${sep}t=${Date.now()}`, { cache: 'no-store' });
+      if (!res.ok) {
+        throw new Error(`Không tải được ${url} (HTTP ${res.status})`);
+      }
+      const text = await res.text();
+      try {
+        return JSON.parse(text);
+      } catch (err) {
+        throw new Error(`File JSON không hợp lệ tại ${url}: ${err.message}`);
+      }
+    }
+
+    async function init() {
+      try {
+        state.index = await fetchJsonSafe('./data/index.json');
+        const campaigns = Array.isArray(state.index.campaigns) ? state.index.campaigns : [];
+        if (!campaigns.length) {
+          showError('Chưa có chiến dịch nào trong data/index.json.');
+          return;
+        }
+        el.title.textContent = state.index.siteName || '674';
+        el.select.innerHTML = campaigns
+          .map(c => `<option value="${c.id}">${c.title || c.id}</option>`)
+          .join('');
+        const defaultId = state.index.defaultCampaign || campaigns[0].id;
+        el.select.value = defaultId;
+        el.select.onchange = () => loadCampaign(el.select.value);
+        el.allBtn.onclick = () => {
+          state.viewAll = !state.viewAll;
+          render();
+        };
+        await loadCampaign(el.select.value);
+      } catch (err) {
+        console.error(err);
+        showError(err.message);
+      }
+    }
+
+    async function loadCampaign(id) {
+      try {
+        const campaigns = state.index?.campaigns || [];
+        const meta = campaigns.find(c => c.id === id) || campaigns[0];
+        if (!meta) return;
+
+        const themeLink = getThemeLink();
+        const themeName = meta.theme || 'default';
+        themeLink.href = `./assets/themes/${themeName}.css?t=${Date.now()}`;
+
+        state.campaign = await fetchJsonSafe(meta.dataFile);
+        const visible = (state.campaign.tabs || []).filter(t => !t.hidden);
+        state.activeTab = visible[0]?.id || null;
+        state.activeSub = visible[0]?.subTabs?.[0]?.id || null;
+        state.viewAll = false;
+        render();
+      } catch (err) {
+        console.error(err);
+        showError(err.message);
+      }
+    }
+
+    function collectTabImages(tab) {
+      if (!tab) return [];
+      if (Array.isArray(tab.subTabs) && tab.subTabs.length) {
+        if (state.activeSub) {
+          const sub = tab.subTabs.find(s => s.id === state.activeSub);
+          return Array.isArray(sub?.items) ? sub.items : [];
+        }
+        return tab.subTabs.flatMap(s => Array.isArray(s.items) ? s.items : []);
+      }
+      return Array.isArray(tab.items) ? tab.items : [];
+    }
+
+    function renderCards(items) {
+      if (!items.length) return '<p>Chưa có hình ảnh trong mục này.</p>';
+      return `<div class="grid">${
+        items.map(i => `
+          <div class="card">
+            <img src="${i.src}" alt="${i.title || ''}" loading="lazy" onerror="this.alt='Lỗi ảnh: ${i.src}';this.style.opacity='0.45';">
+            ${i.title ? `<div class="card-title">${i.title}</div>` : ''}
+          </div>
+        `).join('')
+      }</div>`;
+    }
+
+    function render() {
+      const visibleTabs = (state.campaign?.tabs || []).filter(t => !t.hidden);
+      el.allBtn.classList.toggle('active', state.viewAll);
+
+      el.tabs.innerHTML = visibleTabs.map(t =>
+        `<button type="button" class="${t.id === state.activeTab && !state.viewAll ? 'active' : ''}" data-tab="${t.id}">${t.label}</button>`
+      ).join('');
+
+      el.tabs.querySelectorAll('button').forEach(b => {
+        b.onclick = () => {
+          state.viewAll = false;
+          state.activeTab = b.dataset.tab;
+          const tab = visibleTabs.find(t => t.id === state.activeTab);
+          state.activeSub = tab?.subTabs?.[0]?.id || null;
+          render();
+        };
+      });
+
+      const currentTab = visibleTabs.find(t => t.id === state.activeTab) || visibleTabs[0];
+      if (!state.viewAll && Array.isArray(currentTab?.subTabs) && currentTab.subTabs.length) {
+        el.subtabs.innerHTML = currentTab.subTabs.map(s =>
+          `<button type="button" class="${s.id === state.activeSub ? 'active' : ''}" data-sub="${s.id}">${s.label}</button>`
+        ).join('');
+        el.subtabs.querySelectorAll('button').forEach(b => {
+          b.onclick = () => {
+            state.activeSub = b.dataset.sub;
+            render();
+          };
+        });
+      } else {
+        el.subtabs.innerHTML = '';
+      }
+
+      if (state.viewAll) {
+        el.stage.innerHTML = visibleTabs.map(t => {
+          const imgs = collectTabImages(t);
+          return `<section id="${t.id}"><h3>${t.label}</h3>${renderCards(imgs)}</section>`;
+        }).join('');
+        return;
+      }
+
+      el.stage.innerHTML = renderCards(collectTabImages(currentTab));
+    }
+
+    init();
+  </script>
+</body>
+</html>
