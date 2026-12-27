@@ -6,9 +6,12 @@
       "id": "ke-hoach",
       "label": "Kế hoạch",
       "hidden": false,
-      "items": []
-    },
-    {
+      "items": [
+        {
+          "title": "Kế hoạch Tết 2027",
+          "src": "./assets/2026-12-tet-2027/ke-hoach/kehoach.png"
+        }
+      ]
       "id": "muc-tieu",
       "label": "Mục tiêu",
       "hidden": false,
