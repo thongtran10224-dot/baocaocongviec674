@@ -22,13 +22,39 @@
       ]
     },
     {
+      {
       "id": "hinh-anh",
       "label": "Hình ảnh",
       "hidden": false,
       "subTabs": [
-        { "id": "trong-sieu-thi", "label": "Trong siêu thị", "items": [] },
-        { "id": "ngoai-sieu-thi", "label": "Ngoài siêu thị", "items": [] },
-        { "id": "qr-sieu-thi", "label": "QR siêu thị", "items": [] }
+        {
+          "id": "ben-trong",
+          "label": "Bên trong",
+          "items": [
+  { "title": "Bên trong 1", "src": "./assets/2026-12-tet-2027/hinh-anh/ben-trong/bentrong1.png" },
+  { "title": "Bên trong 2", "src": "./assets/2026-12-tet-2027/hinh-anh/ben-trong/bentrong2.png" },
+  { "title": "Bên trong 3", "src": "./assets/2026-12-tet-2027/hinh-anh/ben-trong/bentrong3.png" },
+  { "title": "Bên trong 4", "src": "./assets/2026-12-tet-2027/hinh-anh/ben-trong/bentrong4.png" },
+  { "title": "Bên trong 5", "src": "./assets/2026-12-tet-2027/hinh-anh/ben-trong/bentrong5.png" },
+  { "title": "Bên trong 6", "src": "./assets/2026-12-tet-2027/hinh-anh/ben-trong/bentrong6.png" },
+  { "title": "Bên trong 7", "src": "./assets/2026-12-tet-2027/hinh-anh/ben-trong/bentrong7.png" },
+  { "title": "Bên trong 8", "src": "./assets/2026-12-tet-2027/hinh-anh/ben-trong/bentrong8.png" },
+  { "title": "Bên trong 9", "src": "./assets/2026-12-tet-2027/hinh-anh/ben-trong/bentrong9.png" },
+  { "title": "Bên trong 10", "src": "./assets/2026-12-tet-2027/hinh-anh/ben-trong/bentrong10.png" },
+  { "title": "Bên trong 11", "src": "./assets/2026-12-tet-2027/hinh-anh/ben-trong/bentrong11.png" }
+]
+        },
+        {
+          "id": "ben-ngoai",
+          "label": "Bên ngoài",
+          "items": [
+  { "title": "Bên ngoài 1", "src": "./assets/2026-12-tet-2027/hinh-anh/ben-ngoai/benngoai1.png" },
+  { "title": "Bên ngoài 2", "src": "./assets/2026-12-tet-2027/hinh-anh/ben-ngoai/benngoai2.png" },
+  { "title": "Bên ngoài 3", "src": "./assets/2026-12-tet-2027/hinh-anh/ben-ngoai/benngoai3.png" }
+]
+        }
+      ]
+    }
       ]
     },
     {
