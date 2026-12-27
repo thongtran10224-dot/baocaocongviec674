@@ -50,8 +50,8 @@
           "items": [
   { "title": "Bên ngoài 1", "src": "./assets/2026-12-tet-2027/hinh-anh/ben-ngoai/benngoai1.png" },
   { "title": "Bên ngoài 2", "src": "./assets/2026-12-tet-2027/hinh-anh/ben-ngoai/benngoai2.png" },
-  { "title": "Bên ngoài 3", "src": "./assets/2026-12-tet-2027/hinh-anh/ben-ngoai/benngoai3.png" }
-]
+  {{ "title": "Bên ngoài 3", "src": "./assets/2026-12-tet-2027/hinh-anh/ben-ngoai/benngoai3.png" }
+      ]
         }
       ]
     }
